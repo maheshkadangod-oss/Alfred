@@ -22,19 +22,14 @@ export const seo = {
 
 export const hero = {
   eyebrow: 'Rails · React · React Native · AWS',
-  first: 'Alfred',
-  last: 'Dominic.',
+  // the big two-tone headline, bottom-left of the hero
+  title: ['Software, architected', 'and shipped by one engineer.'],
   sub: '11+ years building SaaS products from the first commit to production. Backend architecture, product, and cloud, usually as the founding or only engineer.',
   primary: 'See the work',
   secondary: 'Get in touch',
-  // the big chrome word at the bottom of the hero (his handle and domain)
-  word: 'ALFIEMAX',
   rail: 'Open to select projects · 2026', // CONFIRM Alfred is taking work
   roleA: 'Solutions Architect',
   roleB: '& full-stack engineer',
-  // the line that appears after the burst. It is Alfred's own banner line.
-  after: ['Complex systems.', 'Kept simple.'],
-  afterSub: 'That was ten thousand moving parts. My job is making them feel like one.',
 }
 
 // CONFIRM: live site animates these from zero. Products = projects listed below. Industries = fintech,

@@ -131,8 +131,8 @@ export async function createOrb(canvas, { count = 10000, faceUrl = '/portrait.bi
   // portrait points: uint16 x, y, brightness per point (see README)
   let faceRaw = null
   try {
-    const r = await fetch(faceUrl)
-    if (r.ok) faceRaw = new Uint16Array(await r.arrayBuffer())
+    const r = faceUrl ? await fetch(faceUrl) : null
+    if (r && r.ok) faceRaw = new Uint16Array(await r.arrayBuffer())
   } catch {}
 
   const prog = gl.createProgram()
@@ -229,7 +229,7 @@ export async function createOrb(canvas, { count = 10000, faceUrl = '/portrait.bi
     // bomb on the left, portrait on the right; on phones the portrait fills the top half
     gl.uniform1f(U.uBallScale, desk ? 0.8 : 0.5)
     gl.uniform2f(U.uBall, desk ? -0.52 : -0.55, desk ? 0.18 : 0.62)
-    const li = !faceUrl.includes('night')
+    const li = !String(faceUrl).includes('night')
     gl.uniform1f(U.uFaceScale, desk ? (li ? 0.98 : 0.86) : (li ? 0.42 : 0.48))
     gl.uniform2f(U.uFace, desk ? (li ? 0.5 : 0.22) : (li ? 0.0 : -0.12), desk ? (li ? 0.0 : 0.04) : (li ? 0.47 : 0.42))
     gl.drawArrays(gl.POINTS, 0, count)

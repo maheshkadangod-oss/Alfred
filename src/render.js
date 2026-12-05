@@ -1,19 +1,16 @@
 // Builds the page HTML as plain strings at build time (see vite.config.js).
 // Crawlers get every word without running JavaScript.
 import { site, hero, stats, about, projects, experience, skills, contact, faq } from './content.js'
-import { snippets, highlight } from './code.js'
 
 const ext = 'target="_blank" rel="noopener"'
 const sections = [['about', 'About'], ['work', 'Work'], ['experience', 'Experience'], ['contact', 'Contact']]
 const words = (t) => t.split(' ').map((w) => `<span class="w"><span>${w}</span></span>`).join(' ')
-const chars = (t) => [...t].map((c) => `<span class="ch">${c}</span>`).join('')
 
 export function navHtml() {
   return `<div class="backdrop" aria-hidden="true"></div>
     <canvas class="orb" aria-hidden="true"></canvas>
     <div class="grain" aria-hidden="true"></div>
     <div class="cursor" aria-hidden="true"><i class="c-dot"></i><i class="c-ring"><span></span></i></div>
-    <div class="loader" aria-hidden="true"><span class="l-sign sig">${site.name}</span><i class="l-dot"></i></div>
     <header class="nav">
       <a href="#top" class="logo sig" aria-label="${site.name}, back to top">${site.name}</a>
       <nav aria-label="Main" class="nav-links">
@@ -42,40 +39,35 @@ function diagram(p, n) {
         </svg>`
 }
 
+// Hero in the style of a raster studio site: a halftone portrait in the middle,
+// the headline bottom-left in two tones, the numbers bottom-right.
 function heroHtml() {
   return `<section class="hero" id="top" aria-label="Introduction">
       <div class="hero-stage">
-        <div class="flash" aria-hidden="true"></div>
-        <div class="shock" aria-hidden="true"></div>
-        <img class="cutout" src="/img/alfred-cutout.webp" alt="" aria-hidden="true" width="591" height="820" />
-        <div class="hero-a">
+        <div class="hx-top">
+          <p class="hx-fig"><b>Fig. 01</b> ${site.fullName}, ${site.city.split(',')[0]}</p>
+          <p class="hx-avail"><i></i>${hero.rail}</p>
+        </div>
+        <figure class="hx-portrait">
+          <img class="cutout" src="/img/alfred-cutout.webp" alt="Portrait of ${site.fullName}" width="604" height="620" fetchpriority="high" />
+          <canvas class="raster" aria-hidden="true"></canvas>
+        </figure>
+        <span class="hx-chip" aria-hidden="true"><i></i>Move</span>
+        <div class="hx-copy">
+          <h1 class="sr-only">${site.fullName}, ${site.role} in ${site.city}</h1>
           <p class="eyebrow">${hero.eyebrow}</p>
+          <p class="hx-title"><span>${hero.title[0]}</span> <span>${hero.title[1]}</span></p>
           <p class="hero-sub">${hero.sub}</p>
           <div class="hero-ctas">
             <a href="#work" class="btn btn-solid magnetic">${hero.primary}<span aria-hidden="true">→</span></a>
             <a href="#contact" class="btn magnetic">${hero.secondary}</a>
           </div>
         </div>
-        <div class="code-rain" aria-hidden="true">
-          ${[0, 1, 2].map((c) => { const pick = [snippets[c * 2], snippets[c * 2 + 1]].map(highlight).join('\n\n'); return `<div class="cr-col${c % 2 ? ' up' : ''}"><pre>${pick}\n\n${pick}\n\n</pre></div>` }).join('')}
-        </div>
-        <p class="hero-rail"><b></b>${hero.rail}<i></i>${site.handle}</p>
-        <div class="hero-b">
-          <p class="after" aria-hidden="true">${hero.after.map((l) => `<span>${l}</span>`).join('')}</p>
-          <p class="after-sub" aria-hidden="true">${hero.afterSub}</p>
-        </div>
-        <ul class="after-stats" aria-label="In numbers">
-          ${stats.map((s) => `<li><strong data-to="${s.value}">${s.value}</strong><span>${s.label}</span></li>`).join('')}
-        </ul>
-        <div class="hero-foot">
-          <p class="sig hero-sig" aria-hidden="true">${site.name}</p>
-          <h1 class="sr-only">${site.fullName}, ${site.role} in ${site.city}</h1>
-          <p class="word chrome" aria-hidden="true">${chars(hero.word)}</p>
-          <div class="hero-meta">
-            <p class="role"><b>${hero.roleA}</b> <i>${hero.roleB}</i></p>
-            <p class="where">${site.city}</p>
-          </div>
-        </div>
+        <dl class="hx-stats">
+          ${stats.map((s) => `<div><dt>${s.label}</dt><dd>${s.value}</dd></div>`).join('')}
+          <div><dt>Based in</dt><dd>${site.city.split(',')[0]}</dd></div>
+        </dl>
+        <div class="hx-foot" aria-hidden="true"><span>${hero.roleA} ${hero.roleB}</span><span class="hx-scroll"><i></i>Scroll</span><span>${site.handle}</span></div>
       </div>
     </section>`
 }

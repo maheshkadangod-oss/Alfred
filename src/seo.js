@@ -79,7 +79,7 @@ export function headTags(today) {
     `<meta property="og:image" content="${img}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="${esc(site.fullName)}, drawn in dots, above the word ALFIEMAX" />`,
+    `<meta property="og:image:alt" content="${esc(site.fullName)}, Solutions Architect and full-stack engineer, Kochi" />`,
     `<meta property="profile:first_name" content="Alfred" />`,
     `<meta property="profile:last_name" content="Dominic" />`,
     `<meta property="profile:username" content="alfiemax" />`,

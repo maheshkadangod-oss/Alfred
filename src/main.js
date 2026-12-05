@@ -2,7 +2,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { createOrb } from './orb.js'
-import { hero } from './content.js'
+import { createRaster } from './raster.js'
 import { decode, splitWords } from './text.js'
 
 // Page HTML is pre-rendered at build time (src/render.js). This file only adds motion.
@@ -48,9 +48,8 @@ $$('.nav-links a').forEach((a) => { const s = document.createElement('span'); s.
 const P = { intro: 0, heat: 0, form: 0, charge: 0, burst: 0 }
 let orb = null
 if (!reduced) {
-  // default is the LinkedIn headshot; ?face=night previews the night laptop photo
-  const faceUrl = new URLSearchParams(location.search).get('face') === 'night' ? '/portrait-night.bin' : '/portrait.bin'
-  createOrb($('.orb'), { count: phone ? 5000 : 10000, faceUrl }).then((o) => {
+  // the particles are now only the dust that drifts behind the whole site
+  createOrb($('.orb'), { count: phone ? 4000 : 8000, faceUrl: null }).then((o) => {
     orb = o
     if (!orb) document.body.classList.add('no-orb')
   }).catch(() => document.body.classList.add('no-orb'))
@@ -61,110 +60,31 @@ lenis.on('scroll', (e) => {
   if (orb) orb.velocity(e.velocity)
 })
 
-// ---------- the big chrome word ----------
-const word = $('.word')
-const wordChars = splitChars(word, hero.word)
-// each letter gets an inner layer: the intro and the cursor move the inner one, the scroll burst moves the outer one,
-// so the two never fight over the same element
-wordChars.forEach((c) => { c.innerHTML = `<span class="ci">${c.innerHTML}</span>` })
-const wordInner = wordChars.map((c) => c.firstChild)
-// slow shine across the letters
+// ---------- hero: raster portrait ----------
+// Under half a second: the copy is on screen and the page scrolls. The portrait sharpens from big
+// squares into the photo over the next second and a half. Scrolling down turns it back into squares.
+const raster = !reduced ? createRaster($('.raster'), '/img/alfred-cutout.webp') : null
+document.body.classList.add(raster ? 'has-raster' : 'no-raster')
+const R = { v: 0 }
+const push = () => { if (raster) raster.resolve = R.v }
+
 if (!reduced) {
-  gsap.fromTo(word, { '--shine': '160%' }, { '--shine': '-60%', duration: 2.6, ease: 'power2.inOut', repeat: -1, repeatDelay: 2.4 })
-  // the pinstripes inside the letters drift down slowly; scrolling makes them run and widen
-  gsap.to(word, { '--stripe': '120px', duration: 6, ease: 'none', repeat: -1 })
-  lenis.on('scroll', (e) => gsap.to(word, { '--sw': `${4 + Math.min(Math.abs(e.velocity), 20) * 0.5}px`, duration: 0.4, overwrite: 'auto' }))
-}
-
-if (reduced) {
-  document.body.classList.add('still', 'no-orb')
+  const intro = gsap.timeline({ defaults: { ease: 'power3.out' } })
+  intro.fromTo(['.nav', '.hx-top', '.hx-copy > *', '.hx-stats div', '.hx-foot'], { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.025 }, 0)
+  raster.ready.then(() => {
+    gsap.fromTo(R, { v: 0 }, { v: 1, duration: 1.6, ease: 'power2.inOut', onUpdate: push })
+    gsap.fromTo('.hx-portrait', { autoAlpha: 0, scale: 1.04 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'power2.out' })
+  })
+  // scroll: the portrait turns back into squares, drifts up and fades as the next section arrives
+  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 } })
+    .fromTo(R, { v: 1 }, { v: 0, ease: 'power1.in', onUpdate: push, immediateRender: false }, 0)
+    .to('.hx-portrait', { yPercent: -10, autoAlpha: 0.15, ease: 'none' }, 0)
+    .to(['.hx-copy', '.hx-stats', '.hx-top'], { y: -60, autoAlpha: 0, ease: 'none' }, 0)
+  // the "Move" chip goes once someone points at the portrait
+  $('.raster').addEventListener('pointerenter', () => $('.hx-chip').classList.add('gone'), { once: true })
+  decode($('.eyebrow'), { duration: 0.8 })
 } else {
-  intro()
-}
-
-// ---------- intro: a dot in a spotlight becomes the name, the bomb forms, blows, and lands as Alfred ----------
-function intro() {
-  // The page is on screen and scrollable after 0.5 seconds. The particles keep building the
-  // portrait for about a second after that, while people are already reading.
-  const loader = $('.loader')
-  const dot = $('.l-dot')
-  heroScroll()
-  gsap.set(wordInner, { autoAlpha: 0 })
-  gsap.set(['.nav', '.hero-a > *', '.hero-meta > *'], { autoAlpha: 0 })
-  gsap.set('.hero-sig', { autoAlpha: 1, clipPath: 'inset(-30% 100% -30% 0)' })
-
-  const tl = gsap.timeline()
-  // 0 to 0.5s: a dot flares in the spotlight, the dust rushes into the bomb, it flashes, the curtain lifts
-  tl.fromTo(dot, { scale: 0 }, { scale: 1.8, duration: 0.2, ease: 'back.out(3)' }, 0)
-  tl.to(dot, { scale: 0, autoAlpha: 0, duration: 0.15, ease: 'power3.in' }, 0.25)
-  tl.to(P, { intro: 1, duration: 0.55, ease: 'power3.out' }, 0.05)
-  tl.to(P, { heat: 1, duration: 0.25, ease: 'power2.in' }, 0.3)
-  tl.call(() => loader.classList.add('done'), null, 0.15)
-  tl.fromTo('.flash', { autoAlpha: 0 }, { autoAlpha: 0.6, duration: 0.06 }, 0.5)
-  tl.to('.flash', { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, 0.56)
-  tl.call(() => loader.remove(), null, 0.5)
-  // the name and copy arrive inside the same half second
-  tl.fromTo(wordInner, { yPercent: 105, rotateX: -85, autoAlpha: 0 }, { yPercent: 0, rotateX: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.03 }, 0.15)
-  tl.fromTo(['.nav', '.hero-a > *', '.hero-meta > *'], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out', stagger: 0.05 }, 0.2)
-  // after 0.5s, in the background: the bomb blows and the pieces land as Alfred, the signature writes itself
-  tl.to(P, { form: 1, duration: 1.1, ease: 'power2.out' }, 0.5)
-  tl.to('.hero-sig', { clipPath: 'inset(-30% 0% -30% 0)', duration: 0.9, ease: 'power1.inOut' }, 0.6)
-  tl.call(() => decode($('.eyebrow'), { duration: 0.8 }), null, 0.4)
-  tl.call(wordHover, null, 0.9)
-}
-
-// ---------- scroll: the portrait trembles, bursts, and turns into the dust behind the site ----------
-function heroScroll() {
-  const tl = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: { trigger: '.hero', start: 'top top', end: phone ? '+=120%' : '+=160%', pin: '.hero-stage', scrub: 0.9, refreshPriority: 10 },
-  })
-  tl.to(P, { charge: 1, duration: 0.2, ease: 'power2.in' }, 0)
-  tl.fromTo('.hero-a', { autoAlpha: 1, y: 0, filter: 'blur(0px)' }, { autoAlpha: 0, y: -30, filter: 'blur(6px)', duration: 0.15, immediateRender: false }, 0.02)
-  // the letters get thrown apart by the blast
-  wordChars.forEach((c, i) => {
-    const side = (i - (wordChars.length - 1) / 2) / wordChars.length
-    tl.fromTo(c, { yPercent: 0, xPercent: 0, rotate: 0, rotateX: 0, autoAlpha: 1, filter: 'blur(0px)' }, { immediateRender: false, yPercent: -60 - Math.random() * 120, xPercent: side * 160, rotate: side * 70 + (Math.random() - 0.5) * 40, autoAlpha: 0, filter: 'blur(10px)', duration: 0.35, ease: 'power2.out' }, 0.2 + Math.random() * 0.04)
-  })
-  tl.fromTo(['.hero-meta', '.hero-sig', '.hero-rail'], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.1, immediateRender: false }, 0.18)
-  tl.fromTo('.flash', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.025 }, 0.195)
-  tl.to('.flash', { autoAlpha: 0, duration: 0.12, ease: 'power2.out' }, 0.22)
-  tl.fromTo('.shock', { scale: 0.3, autoAlpha: 0 }, { scale: 5, autoAlpha: 0.9, duration: 0.05 }, 0.2)
-  tl.to('.shock', { scale: 10, autoAlpha: 0, duration: 0.2, ease: 'power2.out' }, 0.25)
-  tl.to(P, { charge: 0, duration: 0.1 }, 0.25)
-  tl.to(P, { burst: 1, duration: 0.6, ease: 'power1.out' }, 0.2)
-  tl.fromTo('.after span', { autoAlpha: 0, yPercent: 60, filter: 'blur(8px)' }, { autoAlpha: 1, yPercent: 0, filter: 'blur(0px)', stagger: 0.05, duration: 0.22, ease: 'power3.out' }, 0.3)
-  tl.fromTo('.after-sub', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.2 }, 0.42)
-  // real code fills the middle, columns running up and down
-  tl.fromTo('.code-rain', { autoAlpha: 0, filter: 'blur(8px)', scale: 0.97 }, { autoAlpha: 1, filter: 'blur(0px)', scale: 1, duration: 0.25, ease: 'power2.out' }, 0.3)
-  // the three numbers rise on the right and count up with the scroll
-  $$('.after-stats li').forEach((li, i) => {
-    const el = $('strong', li)
-    const m = el.dataset.to.match(/^(\d+)(.*)$/)
-    const o = { v: 0 }
-    tl.fromTo(li, { autoAlpha: 0, x: 60, filter: 'blur(10px)' }, { autoAlpha: 1, x: 0, filter: 'blur(0px)', duration: 0.2, ease: 'power3.out' }, 0.34 + i * 0.07)
-    if (m) tl.fromTo(o, { v: 0 }, { v: +m[1], duration: 0.3, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(o.v) + m[2] } }, 0.34 + i * 0.07)
-  })
-  tl.to({}, { duration: 0.12 })
-}
-
-// letters lift and thicken as the cursor passes over them
-function wordHover() {
-  if (!finePointer) return
-  const setters = wordInner.map((c) => ({ y: gsap.quickTo(c, 'yPercent', { duration: 0.6, ease: 'power3' }), s: gsap.quickTo(c, 'scaleY', { duration: 0.6, ease: 'power3' }), c }))
-  const stage = $('.hero-stage')
-  stage.addEventListener('pointermove', (e) => {
-    if (P.burst > 0.05) return
-    setters.forEach(({ y, s, c }) => {
-      const r = c.getBoundingClientRect()
-      const d = Math.abs(e.clientX - (r.left + r.width / 2)) / window.innerWidth
-      const near = e.clientY > r.top - 200 ? Math.max(0, 1 - d * 6) : 0
-      y(-near * 10)
-      s(1 + near * 0.08)
-      c.style.fontWeight = String(Math.round(700 + near * 200))
-    })
-  })
-  stage.addEventListener('pointerleave', () => setters.forEach(({ y, s, c }) => { y(0); s(1); c.style.fontWeight = '' }))
+  document.body.classList.add('still')
 }
 
 if (!reduced) {
@@ -178,9 +98,11 @@ if (!reduced) {
     const label = $('.c-ring span')
     document.addEventListener('pointerover', (e) => {
       const card = e.target.closest('.project')
+      const face = e.target.closest('.raster')
       const link = e.target.closest('a, button')
       cur.classList.toggle('view', !!card && desk.matches)
       cur.classList.toggle('link', !!link && !card)
+      cur.classList.toggle('lens', !!face)
       label.textContent = card ? 'Scroll' : ''
     })
   }
@@ -308,14 +230,6 @@ if (!reduced) {
       ScrollTrigger.create({ trigger: card, start: 'top 75%', once: true, onEnter: () => drawCard(card) })
     })
   })
-
-  // ---------- code rain: each column scrolls forever, faster when you scroll ----------
-  const rain = $$('.cr-col pre').map((pre, i) => {
-    const t = gsap.fromTo(pre, { yPercent: 0 }, { yPercent: -50, duration: 50 + i * 12, ease: 'none', repeat: -1 })
-    if (pre.parentElement.classList.contains('up')) t.progress(0.5).reversed(true)
-    return t
-  })
-  lenis.on('scroll', (e) => rain.forEach((r) => gsap.to(r, { timeScale: 1 + Math.min(Math.abs(e.velocity) / 4, 8), duration: 0.3, overwrite: true })))
 
   // ---------- marquee: speeds up and flips direction with the scroll ----------
   const rows = $$('.mq-track').map((t, i) => gsap.to(t, { xPercent: -50, duration: 38 + i * 6, ease: 'none', repeat: -1 }))
