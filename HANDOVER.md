@@ -45,7 +45,7 @@ After the domain is live:
 |---|---|
 | `src/content.js` | Every word on the page, the projects, the experience, the FAQ. |
 | `src/seo.js` | Google and AI answer setup: title, description, schema, sitemap, robots.txt, llms.txt. Built from `content.js`. |
-| `src/raster.js` | The hero portrait drawn as a grid of squares that sharpens into your photo. |
+| `src/raster.js` | The hero portrait, drawn live in dots from your photo. |
 | `src/orb.js` | The dust that drifts behind the whole site. |
 | `src/main.js` | All motion: hero, work gallery, cursor, text effects. |
 | `src/style.css` | Colours, fonts, layout. The palette is at the top. |

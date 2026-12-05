@@ -12,11 +12,11 @@ or need Alfred's sign-off before launch.
 ## How it is built
 - `src/render.js` turns content into HTML. `vite.config.js` runs it at build time so crawlers read the
   real numbers. (The old site showed "0+ Years" to Google because the counters started at zero.)
-- `src/raster.js` draws the hero portrait as a halftone raster: big squares that sharpen into the
-  photo on load, a lens of squares under the cursor, and back to squares on scroll. Source photo:
+- `src/raster.js` draws the hero portrait in dots: they fly in on load, breathe, catch a light sweep,
+  bulge around the mouse and scatter on scroll. Source photo:
   `public/img/alfred-cutout.webp` (background removed).
 - `src/orb.js` is the dust that drifts behind the whole site (8,000 points, 4,000 on phones).
-- `src/main.js` has the hero motion, the sideways work gallery, cursor, magnetic buttons,
+- `src/main.js` has the hero motion, the sideways work gallery, magnetic buttons,
   text effects, ticker and timeline.
 - People who turn off motion in their phone settings get a still hero with the plain photo.
 

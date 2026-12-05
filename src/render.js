@@ -10,7 +10,6 @@ export function navHtml() {
   return `<div class="backdrop" aria-hidden="true"></div>
     <canvas class="orb" aria-hidden="true"></canvas>
     <div class="grain" aria-hidden="true"></div>
-    <div class="cursor" aria-hidden="true"><i class="c-dot"></i><i class="c-ring"><span></span></i></div>
     <header class="nav">
       <a href="#top" class="logo sig" aria-label="${site.name}, back to top">${site.name}</a>
       <nav aria-label="Main" class="nav-links">

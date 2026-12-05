@@ -63,50 +63,29 @@ lenis.on('scroll', (e) => {
 // ---------- hero: raster portrait ----------
 // Under half a second: the copy is on screen and the page scrolls. The portrait sharpens from big
 // squares into the photo over the next second and a half. Scrolling down turns it back into squares.
-const raster = !reduced ? createRaster($('.raster'), '/img/alfred-cutout.webp') : null
+const raster = !reduced ? createRaster($('.raster'), '/img/alfred-cutout.webp', { cell: phone ? 5 : 6.5 }) : null
 document.body.classList.add(raster ? 'has-raster' : 'no-raster')
-const R = { v: 0 }
-const push = () => { if (raster) raster.resolve = R.v }
+const R = { intro: 0, scatter: 0 }
+const push = () => { if (raster) { raster.intro = R.intro; raster.scatter = R.scatter } }
 
 if (!reduced) {
   const intro = gsap.timeline({ defaults: { ease: 'power3.out' } })
   intro.fromTo(['.nav', '.hx-top', '.hx-copy > *', '.hx-stats div', '.hx-foot'], { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.025 }, 0)
   raster.ready.then(() => {
-    gsap.fromTo(R, { v: 0 }, { v: 1, duration: 1.6, ease: 'power2.inOut', onUpdate: push })
-    gsap.fromTo('.hx-portrait', { autoAlpha: 0, scale: 1.04 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'power2.out' })
+    gsap.fromTo(R, { intro: 0 }, { intro: 1, duration: 1.8, ease: 'none', onUpdate: push })
   })
   // scroll: the portrait turns back into squares, drifts up and fades as the next section arrives
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 } })
-    .fromTo(R, { v: 1 }, { v: 0, ease: 'power1.in', onUpdate: push, immediateRender: false }, 0)
-    .to('.hx-portrait', { yPercent: -10, autoAlpha: 0.15, ease: 'none' }, 0)
+    .fromTo(R, { scatter: 0 }, { scatter: 1, ease: 'power1.in', onUpdate: push, immediateRender: false }, 0)
     .to(['.hx-copy', '.hx-stats', '.hx-top'], { y: -60, autoAlpha: 0, ease: 'none' }, 0)
   // the "Move" chip goes once someone points at the portrait
-  $('.raster').addEventListener('pointerenter', () => $('.hx-chip').classList.add('gone'), { once: true })
+  $('.hero-stage').addEventListener('pointermove', () => $('.hx-chip').classList.add('gone'), { once: true })
   decode($('.eyebrow'), { duration: 0.8 })
 } else {
   document.body.classList.add('still')
 }
 
 if (!reduced) {
-  // ---------- custom cursor ----------
-  if (finePointer) {
-    document.body.classList.add('has-cursor')
-    const cur = $('.cursor')
-    const dx = gsap.quickTo('.c-dot', 'x', { duration: 0.08 }), dy = gsap.quickTo('.c-dot', 'y', { duration: 0.08 })
-    const rx = gsap.quickTo('.c-ring', 'x', { duration: 0.45, ease: 'power3' }), ry = gsap.quickTo('.c-ring', 'y', { duration: 0.45, ease: 'power3' })
-    window.addEventListener('pointermove', (e) => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY) })
-    const label = $('.c-ring span')
-    document.addEventListener('pointerover', (e) => {
-      const card = e.target.closest('.project')
-      const face = e.target.closest('.raster')
-      const link = e.target.closest('a, button')
-      cur.classList.toggle('view', !!card && desk.matches)
-      cur.classList.toggle('link', !!link && !card)
-      cur.classList.toggle('lens', !!face)
-      label.textContent = card ? 'Scroll' : ''
-    })
-  }
-
   // ---------- magnetic buttons ----------
   if (finePointer) $$('.magnetic').forEach((el) => {
     const x = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'elastic.out(1, 0.4)' }), y = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'elastic.out(1, 0.4)' })
