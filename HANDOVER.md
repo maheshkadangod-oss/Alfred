@@ -47,7 +47,7 @@ After the domain is live:
 | `src/seo.js` | Google and AI answer setup: title, description, schema, sitemap, robots.txt, llms.txt. Built from `content.js`. |
 | `src/raster.js` | The hero portrait, drawn live in dots from your photo. |
 | `src/orb.js` | The dust that drifts behind the whole site. |
-| `src/main.js` | All motion: hero, work gallery, cursor, text effects. |
+| `src/main.js` | All motion: hero, work gallery, text effects. |
 | `src/style.css` | Colours, fonts, layout. The palette is at the top. |
 | `public/img/alfred-cutout.webp` | Your hero photo with the background removed. |
 | `public/og-image.jpg` | The image people see when the link is shared. |
