@@ -61,7 +61,8 @@ export function schema(today) {
 }
 
 export function headTags(today) {
-  const img = `${U}/og-image.jpg`
+  // The image must sit on a host that answers today: alfiemax.com returns 404.
+  const img = 'https://alfred-one-taupe.vercel.app/og-image.jpg'
   return [
     `<title>${esc(seo.title)}</title>`,
     `<meta name="description" content="${esc(seo.description)}" />`,
